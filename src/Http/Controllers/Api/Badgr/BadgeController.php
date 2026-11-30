@@ -7,6 +7,7 @@ use Ctrlweb\BadgeFactor2\Events\BadgeRequestFormAccessed;
 use Ctrlweb\BadgeFactor2\Http\Controllers\Controller;
 use Ctrlweb\BadgeFactor2\Models\Badges\BadgePage;
 use Ctrlweb\BadgeFactor2\Services\Badgr\Badge;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 
@@ -45,7 +46,7 @@ class BadgeController extends Controller
         return app(Badge::class)->count();
     }
 
-    public function validateAccess(string $locale, string $entityId)
+    public function validateAccess(string $locale, string $entityId, Request $request)
     {
         $bearerToken = Str::remove('Bearer ', $request->header('Authorization'));
         $sessionToken = substr($bearerToken, strpos($bearerToken, '|') + 1);
@@ -62,7 +63,7 @@ class BadgeController extends Controller
         $course = $badgePage->course;
         $currentUser = auth()->user();
 
-        if ($course && $currentUser->freeAccess || ECommerceHelper::hasAccess($currentUser, $course)) {
+        if ($course && $currentUser && $currentUser->freeAccess || ECommerceHelper::hasAccess($currentUser, $course)) {
             BadgeRequestFormAccessed::dispatch($currentUser, $badgePage->badge);
 
             return response()->json([
